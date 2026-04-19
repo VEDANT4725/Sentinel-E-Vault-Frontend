@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:8080';
+const BASE_URL = 'https://sentinel-e-vault-backend.onrender.com';
 
 // Centralized fetch wrapper — auto-logout on 401
 const authFetch = async (url, options = {}) => {
