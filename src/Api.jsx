@@ -16,13 +16,15 @@ const authFetch = async (url, options = {}) => {
   if (response.status === 401 || response.status === 403) {
     localStorage.removeItem('token');
     
-    // ONLY redirect if we aren't already on the login or signup page
+    // ONLY redirect and show error if we aren't already on the login or signup page
     const path = window.location.pathname;
     if (path !== '/login' && path !== '/signup') {
       window.location.href = '/login';
+      throw new Error('Session expired or unauthorized. Please log in again.');
     }
     
-    throw new Error('Session expired or unauthorized. Please log in again.');
+    // If we are on login/signup, just return the response silently
+    return response;
   }
 
   return response;
