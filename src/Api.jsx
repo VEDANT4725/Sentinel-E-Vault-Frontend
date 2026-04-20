@@ -13,9 +13,10 @@ const authFetch = async (url, options = {}) => {
     }
   });
 
-  if (response.status === 401) {
+  if (response.status === 401 || response.status === 403) {
+    localStorage.removeItem('token');
     window.location.href = '/login';
-    throw new Error('Session expired. Please log in again.');
+    throw new Error('Session expired or unauthorized. Please log in again.');
   }
 
   return response;
