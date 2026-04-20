@@ -2,11 +2,13 @@ const BASE_URL = 'https://sentinel-e-vault-backend.onrender.com';
 
 // Centralized fetch wrapper — auto-logout on 401
 const authFetch = async (url, options = {}) => {
+  const token = localStorage.getItem('token');
   const response = await fetch(url, {
     ...options,
-    credentials: 'include', // Forces browser to send cookies, including jwt_session cookie!
+    credentials: 'include', // Forces browser to send cookies
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': token ? `Bearer ${token}` : '',
       ...(options.headers || {})
     }
   });
@@ -75,13 +77,18 @@ export const loginApi = async (credentials) => {
 
   const text = await response.text();
   try {
-    return JSON.parse(text);
+    const data = JSON.parse(text);
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+    }
+    return data;
   } catch (err) {
     return text;
   }
 };
 
 export const logoutApi = async () => {
+  localStorage.removeItem('token');
   const response = await authFetch(`${BASE_URL}/api/auth/logout`, {
     method: 'POST'
   });
@@ -371,9 +378,13 @@ export const uploadAvatarApi = async (file) => {
   const formData = new FormData();
   formData.append('file', file);
 
+  const token = localStorage.getItem('token');
   const response = await fetch(`${BASE_URL}/api/user/avatar`, {
     method: 'POST',
     credentials: 'include',
+    headers: {
+      'Authorization': token ? `Bearer ${token}` : '',
+    },
     body: formData,
     // Note: Do NOT set Content-Type header when sending FormData, 
     // the browser will set it automatically with the boundary.
